@@ -1,5 +1,8 @@
 import 'package:over_react/over_react.dart';
 import 'game-objects/card.dart';
+import 'game-objects/deck.dart';
+import 'game-objects/hand-enemy.dart';
+import 'game-objects/hand.dart';
 import 'helpers/common.dart';
 
 part 'app.over_react.g.dart';
@@ -21,12 +24,8 @@ class AppComponent extends UiComponent2<AppProps> {
       (Dom.a()..className = 'button')('Start'),
       (Dom.a()..className = 'button')('Exit'),
     ),
-    
-      (Dom.div()..className=cn('flexbox', 'children-center'))(range(6).map((key) => (Card()
-        ..key = key
-        ..hidden = true)())
-      ),
-      (Dom.div()..className=cn('flexbox', 'children-center'))((Card()..hidden=true)()),
-      (Dom.div()..className=cn('flexbox', 'children-center'))(range(6).map((key) => (Card()..key = key)())),
+      Hand()(),
+      Deck()(),
+      HandEnemy()(),
   );
 }
