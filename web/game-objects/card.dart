@@ -1,8 +1,6 @@
-import 'dart:math';
-import 'dart:svg';
-
 import 'package:over_react/over_react.dart';
 
+import '../helpers/common.dart';
 import 'common.dart';
 
 part 'card.over_react.g.dart';
@@ -23,7 +21,7 @@ class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
   String suite;
   dynamic power;
 
-  get defaultProps => (newProps()..hidden=false);
+  get defaultProps => (newProps()..hidden = false);
 
   get initialState => (newState());
 
@@ -31,7 +29,7 @@ class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
     var types = [CardType.club, CardType.diamond, CardType.heart, CardType.spade]
       ..shuffle();
     suite = types.first;
-    var powers = [6, 7, 8, 9, 10, 'J', 'D', 'K', 'A']..shuffle();
+    var powers = range(6, 14).toList()..shuffle();
     power = powers.first;
   }
 
@@ -46,8 +44,15 @@ class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
     );
 }
 
+String powerToName(power) => match({
+  11: 'J',
+  12: 'D',
+  13: 'K',
+  14: 'A',
+})(power.toString())(power);
+
 CardIcon(power, suite, [style]) => (Dom.div()..style=style)(
-  (Dom.div()(power)), 
+  (Dom.div()(powerToName(power))), 
   (Dom.div()..style = {'fontSize': '12px'})(suite)
 );
 
