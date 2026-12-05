@@ -21,5 +21,11 @@ class DeckComponent extends UiStatefulComponent2<DeckProps, DeckState> {
   get initialState => (newState());
 
   render() => (Dom.div()
-    ..className = cn('flexbox', 'children-center'))((Card()..hidden = true)());
+    ..className = cn('flexbox', 'children-center'))(
+      (Card()..style = {'margin-right': '0px'})(),
+      (Card()
+        ..hidden = true
+        ..style = {'margin-left': '0px !important'}
+      )()
+    );
 }

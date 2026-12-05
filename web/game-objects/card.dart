@@ -36,6 +36,7 @@ class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
   render() => props.hidden ? CardHidden() : (Dom.div()
     ..className = 'game-card'
     ..style = {
+      // ...this.props.style,
       'color': [CardType.diamond, CardType.heart].contains(suite) ? '#E81123' : '#000000'
     })(
       CardIcon(power, suite),
@@ -46,7 +47,7 @@ class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
 
 String powerToName(power) => match({
   11: 'J',
-  12: 'D',
+  12: 'Q',
   13: 'K',
   14: 'A',
 })(power.toString())(power);
@@ -59,6 +60,6 @@ CardIcon(power, suite, [style]) => (Dom.div()..style=style)(
 CardHidden() => (Dom.div()..className = 'game-card')(
   (Dom.img()
     ..className = 'allign-vertical-center'
-    ..src = 'images/react.svg'
+    ..src = 'images/card.jpg'
   )()
 );
