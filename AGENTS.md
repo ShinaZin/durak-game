@@ -39,7 +39,7 @@ web/game-objects/ → Card, Deck, Hand, HandEnemy components
 
 ## Development Commands
 
-Dart SDK 3.x is required (`sdk: '>=3.0.0 <4.0.0'` in `pubspec.yaml`). The project was migrated to Dart 3 (over_react 5.x, null safety); this machine has Dart 3.14.1 installed.
+Dart SDK 3.x is required (`sdk: '>=3.0.0 <4.0.0'` in `pubspec.yaml`).
 
 | Task | Command |
 |---|---|
@@ -131,12 +131,6 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
 - No coverage expectations are defined.
 
 ## 💡 Knowledge Base & Lessons Learned
-
-### Build (resolved by Dart 3 migration)
-
-- Standard pipeline restored: `dart run build_runner build --release -o web:build` produces a deployable `build/` directory (no symlinks, no manual copying — the `web:build` root form hoists assets and skips the symlink step that fails on Windows without Developer Mode).
-- `web/main.dart.js` and `*.over_react.g.dart` are build artifacts: generated into the build cache / `build/`, never committed.
-- The old manual React-file replacement strategy (copying from the pub cache) is obsolete — React bundles now live in `web/js/` and are committed.
 
 ### Repository Maintenance
 
