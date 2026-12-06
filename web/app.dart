@@ -108,26 +108,40 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
 
   @override
   render() {
-    return Dom.div()(
-      Dom.header()((Dom.a()..className = 'logo')('Durak game'),
+    final playerAttacks = game.playerAttacking && game.phase != GamePhase.gameOver;
+    final enemyAttacks = !game.playerAttacking && game.phase != GamePhase.gameOver;
+    return (Dom.div()..className = 'game-root')([
+      (Dom.header()..key = 'hdr')((Dom.a()..className = 'logo')('Durak game'),
         (Dom.a()..className = 'button'..onClick = (e) => _onRestart())('Restart')),
-      (Dom.div()..className = 'status-bar')(
-        'Trump: ${game.trumpSuit}  |  Deck: ${game.deck.length}  |  Discard: ${game.discardCount}',
-        _statusText()),
-      (HandEnemy()..count = game.enemyHand.length)(),
-      (Table()..pairs = game.table)(),
-      (Deck()..count = game.deck.length..trumpSuit = game.trumpSuit)(),
-      (Hand()..cards = game.playerHand..onCardClick = _onPlayerCard)(),
-      (Dom.div()..className = 'actions')([
+      (Dom.div()..className = cn('side-area', 'enemy-area', enemyAttacks ? 'attacker' : '')..key = 'enemy')([
+        (Dom.div()..className = 'area-label'..key = 'lbl')('Enemy'),
+        (HandEnemy()..count = game.enemyHand.length)(),
+      ]),
+      (Dom.div()..className = 'middle-row'..key = 'mid')([
+        (Dom.div()..className = 'table-wrap'..key = 'tw')(
+          (Table()..pairs = game.table)()),
+        (Dom.div()..className = 'deck-wrap'..key = 'dw')(
+          (Deck()
+            ..count = game.deck.length
+            ..trumpSuit = game.trumpSuit
+            ..trumpCard = game.deck.isNotEmpty ? game.deck.first : null)()),
+      ]),
+      (Dom.div()..className = cn('side-area', 'player-area', playerAttacks ? 'attacker' : '')..key = 'player')([
+        (Dom.div()..className = 'area-label'..key = 'lbl')('You'),
+        (Hand()..cards = game.playerHand..onCardClick = _onPlayerCard)(),
+      ]),
+      (Dom.div()..className = 'status-bar'..key = 'status')([
+        if (game.phase == GamePhase.gameOver)
+          (Dom.span()..className = 'winner-banner'..key = 'banner')(
+            game.winner == 'player' ? 'You win!' : game.winner == 'enemy' ? 'You are the durak!' : 'Draw!')
+        else
+          (Dom.span()..className = 'turn-text'..key = 'turn')(_statusText()),
         if (game.playerAttacking && game.canPass)
           (Dom.button()..className = 'button'..key = 'pass'..onClick = (e) => _onPass())('Pass'),
         if (!game.playerAttacking && game.canTake)
           (Dom.button()..className = 'button'..key = 'take'..onClick = (e) => _onTake())('Take'),
-        if (game.phase == GamePhase.gameOver)
-          (Dom.div()..className = 'winner-banner'..key = 'banner')(
-            game.winner == 'player' ? 'You win!' : game.winner == 'enemy' ? 'You are the durak!' : 'Draw!'
-          ),
+        (Dom.span()..className = 'counters'..key = 'cnt')('Discard: ${game.discardCount}'),
       ]),
-    );
+    ]);
   }
 }
