@@ -231,3 +231,68 @@
 .flexbox .game-card:hover {
   transform: translateY(-8px);
 }
+
+/* === Card animations === */
+@keyframes deal-in {
+  from { transform: translate(42vw, -18vh) rotate(14deg) scale(.65); opacity: 0; }
+}
+
+@keyframes table-fly-up {
+  from { transform: translateY(42vh) scale(.7); opacity: 0; }
+}
+
+@keyframes table-fly-down {
+  from { transform: translateY(-42vh) scale(.7); opacity: 0; }
+}
+
+@keyframes def-fly-down {
+  from { transform: translateY(-42vh) rotate(0deg) scale(.7); opacity: 0; }
+  to { transform: rotate(9deg); }
+}
+
+@keyframes def-fly-up {
+  from { transform: translateY(42vh) rotate(0deg) scale(.7); opacity: 0; }
+  to { transform: rotate(9deg); }
+}
+
+/* deal: cards fly from the deck with staggered delays */
+.player-area .flexbox .game-card { animation: deal-in .45s ease-out backwards; }
+.enemy-area .flexbox .game-card { animation: deal-in .45s ease-out backwards; }
+
+/* table: attack card flies from the attacking side, defense card from the other */
+.game-table.from-player .table-pair .game-card:first-child { animation: table-fly-up .4s ease-out backwards; }
+.game-table.from-player .table-pair .game-card:nth-child(2) { animation: def-fly-down .4s ease-out backwards; }
+.game-table.from-enemy .table-pair .game-card:first-child { animation: table-fly-down .4s ease-out backwards; }
+.game-table.from-enemy .table-pair .game-card:nth-child(2) { animation: def-fly-up .4s ease-out backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .player-area .game-card,
+  .enemy-area .game-card,
+  .game-table .game-card {
+    animation: none;
+  }
+}
+.player-area .flexbox .game-card:nth-child(1) { animation-delay: 0.04s; }
+.player-area .flexbox .game-card:nth-child(2) { animation-delay: 0.08s; }
+.player-area .flexbox .game-card:nth-child(3) { animation-delay: 0.12s; }
+.player-area .flexbox .game-card:nth-child(4) { animation-delay: 0.16s; }
+.player-area .flexbox .game-card:nth-child(5) { animation-delay: 0.20s; }
+.player-area .flexbox .game-card:nth-child(6) { animation-delay: 0.24s; }
+.player-area .flexbox .game-card:nth-child(7) { animation-delay: 0.28s; }
+.player-area .flexbox .game-card:nth-child(8) { animation-delay: 0.32s; }
+.player-area .flexbox .game-card:nth-child(9) { animation-delay: 0.36s; }
+.player-area .flexbox .game-card:nth-child(10) { animation-delay: 0.40s; }
+.player-area .flexbox .game-card:nth-child(11) { animation-delay: 0.44s; }
+.player-area .flexbox .game-card:nth-child(12) { animation-delay: 0.48s; }
+.enemy-area .flexbox .game-card:nth-child(1) { animation-delay: 0.04s; }
+.enemy-area .flexbox .game-card:nth-child(2) { animation-delay: 0.08s; }
+.enemy-area .flexbox .game-card:nth-child(3) { animation-delay: 0.12s; }
+.enemy-area .flexbox .game-card:nth-child(4) { animation-delay: 0.16s; }
+.enemy-area .flexbox .game-card:nth-child(5) { animation-delay: 0.20s; }
+.enemy-area .flexbox .game-card:nth-child(6) { animation-delay: 0.24s; }
+.enemy-area .flexbox .game-card:nth-child(7) { animation-delay: 0.28s; }
+.enemy-area .flexbox .game-card:nth-child(8) { animation-delay: 0.32s; }
+.enemy-area .flexbox .game-card:nth-child(9) { animation-delay: 0.36s; }
+.enemy-area .flexbox .game-card:nth-child(10) { animation-delay: 0.40s; }
+.enemy-area .flexbox .game-card:nth-child(11) { animation-delay: 0.44s; }
+.enemy-area .flexbox .game-card:nth-child(12) { animation-delay: 0.48s; }

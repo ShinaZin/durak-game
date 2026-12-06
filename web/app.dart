@@ -115,11 +115,11 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
         (Dom.a()..className = 'button'..onClick = (e) => _onRestart())('Restart')),
       (Dom.div()..className = cn('side-area', 'enemy-area', enemyAttacks ? 'attacker' : '')..key = 'enemy')([
         (Dom.div()..className = 'area-label'..key = 'lbl')('Enemy'),
-        (HandEnemy()..count = game.enemyHand.length)(),
+        (HandEnemy()..count = game.enemyHand.length..key = 'hand')(),
       ]),
       (Dom.div()..className = 'middle-row'..key = 'mid')([
         (Dom.div()..className = 'table-wrap'..key = 'tw')(
-          (Table()..pairs = game.table)()),
+          (Table()..pairs = game.table..attackerIsPlayer = game.playerAttacking)()),
         (Dom.div()..className = 'deck-wrap'..key = 'dw')(
           (Deck()
             ..count = game.deck.length
@@ -128,7 +128,7 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
       ]),
       (Dom.div()..className = cn('side-area', 'player-area', playerAttacks ? 'attacker' : '')..key = 'player')([
         (Dom.div()..className = 'area-label'..key = 'lbl')('You'),
-        (Hand()..cards = game.playerHand..onCardClick = _onPlayerCard)(),
+        (Hand()..cards = game.playerHand..onCardClick = _onPlayerCard..key = 'hand')(),
       ]),
       (Dom.div()..className = 'status-bar'..key = 'status')([
         if (game.phase == GamePhase.gameOver)
