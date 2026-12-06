@@ -10,6 +10,8 @@ UiFactory<CardProps> Card = _$Card;
 
 @Props()
 class _$CardProps extends UiProps {
+  String? suit;
+  int? power;
   bool? hidden;
 }
 
@@ -18,30 +20,22 @@ class _$CardState extends UiState {}
 
 @Component2()
 class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
-  late String suite;
-  dynamic power;
-
   get defaultProps => (newProps()..hidden = false);
 
   get initialState => (newState());
 
-  CardComponent() {
-    var types = [CardType.club, CardType.diamond, CardType.heart, CardType.spade]
-      ..shuffle();
-    suite = types.first;
-    var powers = range(6, 14).toList()..shuffle();
-    power = powers.first;
-  }
+  CardComponent() {}
 
   render() => (props.hidden ?? false) ? CardHidden() : (Dom.div()
     ..className = 'game-card'
     ..style = {
       ...?props.style,
-      'color': [CardType.diamond, CardType.heart].contains(suite) ? '#E81123' : '#000000'
-    })(
-      CardIcon(power, suite),
-      (Dom.div()..style = {'fontSize': '32px', 'textAlign': 'center'})(suite),
-      CardIcon(power, suite, {'transform': 'scale(-1, -1)', 'textAlign': 'left'}),
+      'color': [CardType.diamond, CardType.heart].contains(props.suit ?? '') ? '#E81123' : '#000000'
+    }
+    ..onClick = props.onClick)(
+      CardIcon(props.power ?? 6, props.suit ?? ''),
+      (Dom.div()..style = {'fontSize': '32px', 'textAlign': 'center'})(props.suit ?? ''),
+      CardIcon(props.power ?? 6, props.suit ?? '', {'transform': 'scale(-1, -1)', 'textAlign': 'left'}),
     );
 }
 

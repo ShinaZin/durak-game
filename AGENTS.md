@@ -5,7 +5,7 @@
 Dart web port of the card game **Durak** (Russian trump game). Built with **over_react** (a Dart wrapper around React) and rendered to plain DOM.
 
 - Package: `durak_game` (see `pubspec.yaml`)
-- Status: **early development, "Not playable yet"** (README.md) — UI shells for hand/deck exist; dealing, trick play, scoring, and win conditions are not implemented.
+- Status: **playable 1v1 vs AI** (podkidnoy durak, 36-card deck): dealing, attacks/defense, take/pass, draw, win/draw detection, restart.
 - Created from Stagehand templates; docs and commit messages are in English.
 
 ## Architecture & Data Flow
@@ -15,22 +15,28 @@ web/index.html  → loads web/js/{react,react_dom}.js + main.dart.js (compiled a
         │
 web/main.dart  → ReactDOM.render(App()(), querySelector('#react_root'))
         │
-web/app.dart   → root AppComponent: header (Start/Exit links) + Hand + Deck + HandEnemy
+web/app.dart   → root AppComponent: owns GameState + EnemyAi, drives the turn loop,
+        │        renders header / status bar / HandEnemy / Table / Deck / Hand / action buttons
         │
-web/game-objects/ → Card, Deck, Hand, HandEnemy components
+web/game-objects/ → Card, Deck, Hand, HandEnemy, Table components (props-driven, no game logic)
+        ├─ web/game-objects/model.dart → pure-Dart rules: CardData, TablePair, GameState, GamePhase
+        ├─ web/game-objects/model/enemy_ai.dart → EnemyAi (chooseAttack / chooseDefense heuristics)
         └─ web/game-objects/common.dart → CardType (suit symbols)
 ```
 
-- **State model:** there is no central game state. Card data (`suite`, `power`) is generated inside `CardComponent`'s constructor (`web/game-objects/card.dart:28-34`) by shuffling `CardType` and `range(6, 14)` — every card instance is a fresh random card. No game loop, no `Future`/`Stream`, no `onClick` handlers yet (header buttons are decorative).
-- **Rendering:** declarative `Dom.div()`/`Dom.a()` trees built in `render()`, reconciled by React. Styling via CSS classes (`web/css/`) joined with the `cn()` helper, plus inline style maps.
-- **Input:** none wired yet. When adding handlers, use over_react event props on `Dom` elements.
+- **State model:** `GameState` (in `web/game-objects/model.dart`) is the single source of truth: both hands, draw pile, trump suit, table pairs, discard count, roles, phase (`attack`/`defend`/`gameOver`), winner. `AppComponent` holds the instance in a plain field, mutates it through the model API (`attack`/`defend`/`take`/`pass`), then calls `setState(newState())`. The model is pure Dart (no `dart:html`/over_react) and is unit-tested.
+- **Turn loop:** after every player action `AppComponent._enemyRespond()` lets the AI act until control returns to the player (enemy defends immediately; enemy attack sequence runs until it passes or the player must defend).
+- **Rendering:** declarative `Dom.div()` trees built in `render()`, reconciled by React. Styling via CSS classes (`web/css/`) joined with the `cn()` helper, plus inline style maps.
+- **Input:** card clicks (`Card.onClick` → `Hand.onCardClick` → `_onPlayerCard`), Pass/Take buttons, Restart link.
 
 ## Key Directories
 
 | Directory | Purpose |
 |---|---|
 | `web/` | Entire app: entry point, components, styles, assets |
-| `web/game-objects/` | Game UI components (`card.dart`, `deck.dart`, `hand.dart`, `hand-enemy.dart`) and `CardType` (`common.dart`) |
+| `web/game-objects/` | Game UI components (`card.dart`, `deck.dart`, `hand.dart`, `hand-enemy.dart`, `table.dart`) and `CardType` (`common.dart`) |
+| `web/game-objects/model.dart` | Pure-Dart game rules: `CardData`, `TablePair`, `GameState`, `GamePhase` (no UI imports) |
+| `web/game-objects/model/enemy_ai.dart` | `EnemyAi` — attack/defense card-choice heuristics |
 | `web/helpers/` | Shared helpers: `range()`, `cn()`, `match()` (`common.dart`) |
 | `web/controls/` | UI intent constants (`intent.dart` — `Intent.primary` etc. are CSS class names) |
 | `web/css/` | Stylesheets: `styles.css` (main, ~45 KB), `common.css`, `card.css` — all linked from `index.html` |
@@ -85,7 +91,7 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
   - Files: kebab-case (`hand-enemy.dart`).
   - Components: PascalCase class with `Component` suffix (`HandComponent`), exposed as a PascalCase factory variable (`Hand`).
   - Props/state classes: `_$XProps` / `_$XState` (underscore prefix) extending `UiProps` / `UiState`.
-- **State management:** `UiStatefulComponent2<Props, State>`; read props via `props.x`, mutate via `state.x` and call `setState()`. In the current code all `_$*State` classes are empty — there is no shared state yet; when adding game state, prefer a shared model object (not yet introduced) over scattering logic in components.
+- **State management:** game state lives in `GameState` (plain Dart, `web/game-objects/model.dart`), held by `AppComponent` in a plain field; components stay props-driven and mutate nothing themselves. After mutating the model, call `setState(newState())` to re-render. All `_$*State` classes are empty — keep it that way; add new game data to the model, not to component state.
 - **CSS classes:** join with `cn('flexbox', 'children-center')` from `web/helpers/common.dart` (up to 4 args, trims). Intent classes come from `web/controls/intent.dart` (`Intent.primary` = `'primary'`).
 - **Rendering details:** inline styles are maps (`{'fontSize': '32px'}`), e.g. `(Dom.div()..style = {...})(children)`. Card colors: red for `diamond`/`heart`, black otherwise.
 - **Helpers:**
@@ -106,10 +112,11 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
 | File | Role |
 |---|---|
 | `web/main.dart` | Entry point — mounts `App` into `#react_root` |
-| `web/app.dart` | Root component; layout and top-level wiring of game sections |
-| `web/game-objects/card.dart` | Card rendering, `powerToName`, `CardIcon`, `CardHidden` |
+| `web/app.dart` | Root component; owns `GameState`, turn loop, layout and top-level wiring |
+| `web/game-objects/model.dart` | Game rules — single source of truth for game state |
+| `web/game-objects/card.dart` | Props-driven card rendering (`suit`/`power`/`hidden`/`onClick`), `powerToName`, `CardIcon`, `CardHidden` |
 | `web/game-objects/common.dart` | `CardType` suit constants |
-| `web/game-objects/hand.dart`, `deck.dart`, `hand-enemy.dart` | Hand/deck layouts (each renders 6 cards) |
+| `web/game-objects/hand.dart`, `deck.dart`, `hand-enemy.dart`, `table.dart` | Props-driven layouts (cards, counts, table pairs come from `GameState` via `AppComponent`) |
 | `web/helpers/common.dart` | `range`, `cn`, `match` helpers |
 | `web/index.html` | Host page — note its script/link references to build artifacts |
 | `web/css/styles.css` | Main stylesheet (large; most styling lives here) |
@@ -125,10 +132,8 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
 
 ## Testing & QA
 
-- **No test suite exists.** There is no `test/` directory and no `test` dependency in `pubspec.yaml`; `dart test` has nothing to run.
-- **QA gate today is `dart analyze`** (pedantic lints). Keep it clean.
-- If adding tests: add `test` to dev_dependencies and create `test/` — game logic is currently entangled in component constructors, so extract pure game logic (deck, deal, tricks) into plain Dart classes in `web/game-objects/` before unit-testing it.
-- No coverage expectations are defined.
+- **Unit tests:** `test/game_logic_test.dart` (29 tests) covers the rules in `model.dart` and the AI — run `dart test`. The model is pure Dart, so tests run on the VM; import it via relative paths (`../web/game-objects/model.dart`).
+- **QA gates:** `dart analyze` (pedantic) + `dart test`. Keep both green.
 
 ## 💡 Knowledge Base & Lessons Learned
 
