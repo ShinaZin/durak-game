@@ -1,4 +1,5 @@
 import 'package:over_react/over_react.dart';
+import 'dart:async';
 import 'game-objects/model.dart';
 import 'game-objects/model/enemy_ai.dart';
 import 'game-objects/hand.dart';
@@ -22,6 +23,7 @@ class _$AppState extends UiState {}
 class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
   late GameState game;
   final EnemyAi ai = EnemyAi();
+  Timer? _pendingEnemy;
 
   AppComponent() {
     game = GameState();
@@ -62,6 +64,7 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
   }
 
   void _onPlayerCard(CardData c) {
+    if (_pendingEnemy != null) return; // enemy is mid-response
     if (game.phase == GamePhase.gameOver) return;
     var acted = false;
     if (game.playerAttacking && game.phase == GamePhase.attack) {
@@ -70,28 +73,41 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
       acted = game.defend(c);
     }
     if (acted) {
-      _enemyRespond();
       setState(newState());
+      _scheduleEnemyRespond();
     }
   }
 
   void _onPass() {
+    if (_pendingEnemy != null) return;
     if (game.playerAttacking && game.canPass) {
       game.pass();
-      _enemyRespond();
       setState(newState());
+      _scheduleEnemyRespond();
     }
   }
 
   void _onTake() {
+    if (_pendingEnemy != null) return;
     if (!game.playerAttacking && game.canTake) {
       game.take();
-      _enemyRespond();
       setState(newState());
+      _scheduleEnemyRespond();
     }
   }
 
+  /// Delays the AI reply so the player's card flight is visible first.
+  void _scheduleEnemyRespond() {
+    _pendingEnemy = Timer(const Duration(milliseconds: 600), () {
+      _pendingEnemy = null;
+      _enemyRespond();
+      setState(newState());
+    });
+  }
+
   void _onRestart() {
+    _pendingEnemy?.cancel();
+    _pendingEnemy = null;
     game = GameState();
     _enemyRespond();
     setState(newState());
