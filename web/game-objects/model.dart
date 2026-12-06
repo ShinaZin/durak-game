@@ -116,7 +116,13 @@ class GameState {
   bool get hasUnbeaten => table.any((p) => p.defense == null);
   List<CardData> get attackerHand => playerAttacking ? playerHand : enemyHand;
   List<CardData> get defenderHand => playerAttacking ? enemyHand : playerHand;
-  int get attackLimit => (6 < defenderHand.length) ? 6 : defenderHand.length;
+  /// Max attack cards this trick: min(6, defender hand size at trick start).
+  /// Cards already spent on defenses no longer constrain the defender.
+  int get attackLimit {
+    final defended = table.where((p) => p.defense != null).length;
+    final startHand = defenderHand.length + defended;
+    return (6 < startHand) ? 6 : startHand;
+  }
 
   bool canAttackWith(CardData c) {
     if (phase != GamePhase.attack || winner != null) return false;

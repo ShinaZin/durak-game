@@ -208,6 +208,11 @@
   text-transform: uppercase;
 }
 
+.limit-hint {
+  font-size: .85rem;
+  color: #ffcc66;
+}
+
 .counters {
   font-size: .85rem;
   color: #ffffff90;

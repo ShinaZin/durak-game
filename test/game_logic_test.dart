@@ -131,18 +131,35 @@ void main() {
   });
 
   group('attackLimit', () {
-    test('defender with 2 cards and 2 pairs on table', () {
+    test('defender with 2 cards and 2 beaten pairs: limit counts hand at trick start', () {
       final g = scenario();
       g.enemyHand..addAll([CardData(CardType.heart, 10), CardData(CardType.heart, 9)]);
       g.table..addAll([
         TablePair(CardData(CardType.diamond, 5), CardData(CardType.diamond, 6)),
         TablePair(CardData(CardType.club, 8), CardData(CardType.club, 9))
       ]);
-      
+
       final c = CardData(CardType.heart, 5); // matches table rank 5
       g.playerHand.add(c);
 
-      expect(g.attack(c), isFalse); // table.length 2 == attackLimit 2
+      // defender hand at trick start was 4 (2 now + 2 spent on defenses)
+      expect(g.attackLimit, 4);
+      expect(g.attack(c), isTrue);
+    });
+
+    test('unbeaten pairs cap: defender 2 cards, 2 unbeaten attacks', () {
+      final g = scenario();
+      g.enemyHand..addAll([CardData(CardType.heart, 10), CardData(CardType.heart, 9)]);
+      g.table..addAll([
+        TablePair(CardData(CardType.diamond, 5)),
+        TablePair(CardData(CardType.club, 8))
+      ]);
+
+      final c = CardData(CardType.heart, 5); // matches table rank 5
+      g.playerHand.add(c);
+
+      expect(g.attackLimit, 2);
+      expect(g.attack(c), isFalse); // 2 unbeaten already saturate a 2-card defender
     });
 
     test('6-pair cap with fat defender hand', () {

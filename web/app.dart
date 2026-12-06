@@ -122,6 +122,15 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
     }
   }
 
+  /// Why the player cannot add more attack cards right now, or null if allowed.
+  String? get _attackBlockReason {
+    if (game.phase != GamePhase.attack || !game.playerAttacking) return null;
+    if (game.table.isNotEmpty && game.table.length >= game.attackLimit) {
+      return 'Attack limit: defender holds only ${game.defenderHand.length} card(s)';
+    }
+    return null;
+  }
+
   @override
   render() {
     final playerAttacks = game.playerAttacking && game.phase != GamePhase.gameOver;
@@ -152,6 +161,8 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
             game.winner == 'player' ? 'You win!' : game.winner == 'enemy' ? 'You are the durak!' : 'Draw!')
         else
           (Dom.span()..className = 'turn-text'..key = 'turn')(_statusText()),
+        if (_attackBlockReason != null)
+          (Dom.span()..className = 'limit-hint'..key = 'hint')(_attackBlockReason!),
         if (game.playerAttacking && game.canPass)
           (Dom.button()..className = 'button'..key = 'pass'..onClick = (e) => _onPass())('Pass'),
         if (!game.playerAttacking && game.canTake)
