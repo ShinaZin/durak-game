@@ -117,6 +117,17 @@ void main() {
       g.defend(CardData(CardType.heart, 11));
       expect(g.attack(c2), isTrue); // rank 9 matches the table
     });
+    test('attack with rank matching a DEFENSE card returns true', () {
+      final g = scenario();
+      final c1 = CardData(CardType.club, 6);
+      final ace = CardData(CardType.spade, 14);
+      g.playerHand..addAll([c1, ace]);
+      g.enemyHand..addAll([CardData(CardType.club, 14), CardData(CardType.heart, 6), CardData(CardType.heart, 7)]);
+      g.attack(c1);
+      g.defend(CardData(CardType.club, 14)); // ace lands on the table as defense
+      expect(g.tableRanks, containsAll([6, 14]));
+      expect(g.attack(ace), isTrue); // standard rule: any rank on the table can be added
+    });
   });
 
   group('attackLimit', () {

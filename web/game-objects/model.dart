@@ -110,7 +110,9 @@ class GameState {
 
   final Random _rng;
 
-  List<int> get tableRanks => table.map((p) => p.attack.power).toList();
+  List<int> get tableRanks => [
+        for (var p in table) ...[p.attack.power, if (p.defense != null) p.defense!.power]
+      ];
   bool get hasUnbeaten => table.any((p) => p.defense == null);
   List<CardData> get attackerHand => playerAttacking ? playerHand : enemyHand;
   List<CardData> get defenderHand => playerAttacking ? enemyHand : playerHand;
