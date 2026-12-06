@@ -11,7 +11,7 @@ Dart web port of the card game **Durak** (Russian trump game). Built with **over
 ## Architecture & Data Flow
 
 ```
-web/index.html  → loads web/packages/react/{react,react_dom}.js + web/main.dart.js (compiled output)
+web/index.html  → loads web/js/{react,react_dom}.js + main.dart.js (compiled at build time)
         │
 web/main.dart  → ReactDOM.render(App()(), querySelector('#react_root'))
         │
@@ -35,7 +35,7 @@ web/game-objects/ → Card, Deck, Hand, HandEnemy components
 | `web/controls/` | UI intent constants (`intent.dart` — `Intent.primary` etc. are CSS class names) |
 | `web/css/` | Stylesheets: `styles.css` (main, ~45 KB), `common.css`, `card.css` — all linked from `index.html` |
 | `web/images/` | Card back image (`card.jpg`) |
-| `web/packages/react/` | **Not in git** — React JS bundles referenced by `index.html`; produced/provided at build time |
+| `web/js/` | React 16.13.1 JS bundles referenced by `index.html` (committed) |
 
 ## Development Commands
 
@@ -45,11 +45,11 @@ Dart SDK 3.x is required (`sdk: '>=3.0.0 <4.0.0'` in `pubspec.yaml`). The projec
 |---|---|
 | Install deps | `dart pub get` |
 | Lint | `dart analyze` |
-| Build for web | `dart run build_runner build --release` → copy `.dart_tool/build/generated/durak_game/web/main.dart.js` to `web/main.dart.js` |
+| Build for web | `dart run build_runner build --release -o web:build` → deployable `build/` directory |
 | Run (JS VM) | `dart run web/main.dart` |
 | Test | `dart test` (no tests exist — see Testing & QA) |
 
-**Caveat:** `web/main.dart.js` and `web/packages/react/*.js` are **not committed** (see `.gitignore`-style build artifacts; they appear in `index.html` but not in git history). After building, the browser must serve `web/index.html` with those files present; `dart run web/main.dart` executes in the JS VM without a static file server and will not resolve `./packages/react/*.js` or `images/card.jpg` correctly.
+**Caveat:** `main.dart.js` is a build artifact and is **not committed**. Serve the app either from the release output (`dart run build_runner build --release -o web:build`, then serve `build/`) or in dev mode via `dart run build_runner serve web:8080`. Serving `web/` statically without a build will 404 on `main.dart.js`.
 
 ## Code Conventions & Common Patterns
 
@@ -120,7 +120,7 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
 
 - **Runtime:** Dart SDK **3.x** (`>=3.0.0 <4.0.0`; 3.14.1 installed on this machine).
 - **Package manager:** `pub` (standard; `dart pub get` / `dart run`).
-- **No Flutter**, no CI, no shell scripts. Build tooling: `build_web_compilers ^4.10.0` + `build_runner ^2.16.2`. Note: `-o <dir>` merged-output fails on Windows (symlink collision in `createMergedOutputDir`) — build into the cache and copy `main.dart.js` manually.
+- **No Flutter**, no CI, no shell scripts. Build tooling: `build_web_compilers ^4.10.0` + `build_runner ^2.16.2`. Use the `web:build` output form (`-o web:build`): the bare `-o <dir>` form needs symlink privileges on Windows, the rooted form does not.
 - **Editor:** `.vscode/` is empty — no launch configs; run the app via the commands above.
 
 ## Testing & QA
@@ -129,3 +129,25 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
 - **QA gate today is `dart analyze`** (pedantic lints). Keep it clean.
 - If adding tests: add `test` to dev_dependencies and create `test/` — game logic is currently entangled in component constructors, so extract pure game logic (deck, deal, tricks) into plain Dart classes in `web/game-objects/` before unit-testing it.
 - No coverage expectations are defined.
+
+## 💡 Knowledge Base & Lessons Learned
+
+### Build (resolved by Dart 3 migration)
+
+- Standard pipeline restored: `dart run build_runner build --release -o web:build` produces a deployable `build/` directory (no symlinks, no manual copying — the `web:build` root form hoists assets and skips the symlink step that fails on Windows without Developer Mode).
+- `web/main.dart.js` and `*.over_react.g.dart` are build artifacts: generated into the build cache / `build/`, never committed.
+- The old manual React-file replacement strategy (copying from the pub cache) is obsolete — React bundles now live in `web/js/` and are committed.
+
+### Repository Maintenance
+
+- **Cleanup**: Periodically purge all `.tmp_*` files, `bin/` directory, and temporary server scripts.
+- **Browser Cache**: Always use a "Hard Refresh" (`Ctrl+Shift+R`) when updating JS libraries to avoid stale React versions.
+
+### Cleanup List
+
+| Pattern | Reason |
+|---|---|
+| `.tmp_*` | Temporary test artifacts |
+| `bin/` | Debug/diagnostic scripts |
+| `.tmp_pkg/` | Temporary package files |
+| `.tmp_pktest/` | Temporary test results |
