@@ -197,7 +197,9 @@ class GameState {
       if (playerHand.isEmpty && enemyHand.isEmpty) {
         winner = 'draw';
       } else {
-        winner = playerHand.isNotEmpty ? 'player' : 'enemy';
+        // the player who got rid of their cards first wins;
+        // the one still holding cards is the durak (loser)
+        winner = playerHand.isEmpty ? 'player' : 'enemy';
       }
     } else {
       phase = GamePhase.attack;

@@ -289,7 +289,20 @@ void main() {
   });
 
   group('Game over', () {
-    test('deck empty and defender hand emptied', () {
+    test('player emptied hand first wins', () {
+      final g = scenario();
+      g.deck..clear();
+      g.playerHand..clear();
+      g.enemyHand..clear();
+      g.enemyHand.add(CardData(CardType.heart, 9));
+
+      g.take();
+
+      expect(g.phase, equals(GamePhase.gameOver));
+      expect(g.winner, equals('player')); // player out of cards = winner
+    });
+
+    test('enemy emptied hand first loses for the player', () {
       final g = scenario();
       g.deck..clear();
       g.enemyHand..clear();
@@ -299,7 +312,7 @@ void main() {
       g.take();
 
       expect(g.phase, equals(GamePhase.gameOver));
-      expect(g.winner, equals('player'));
+      expect(g.winner, equals('enemy')); // player still holds cards = durak
     });
 
     test('both hands empty results in draw', () {
