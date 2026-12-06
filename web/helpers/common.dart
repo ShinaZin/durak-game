@@ -1,5 +1,5 @@
-Iterable<int> range(int first, [int last]) sync* {
-  if (last is int) {
+Iterable<int> range(int first, [int? last]) sync* {
+  if (last != null) {
     for (int i = first; i < last; ++i) {
       yield i;
     }

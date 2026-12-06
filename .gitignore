@@ -9,3 +9,6 @@ build/
 
 # Directory created by dartdoc
 doc/api/
+
+# over_react generated parts (live in .dart_tool build cache since Dart 3 migration)
+*.over_react.g.dart

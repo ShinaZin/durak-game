@@ -8,5 +8,5 @@ import 'app.dart';
 
 void main() {
   setClientConfiguration();
-  ReactDOM.render(App()(), querySelector('#react_root'));
+  ReactDOM.render(App()(), querySelector('#react_root')!);
 }

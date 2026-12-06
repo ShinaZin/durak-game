@@ -39,13 +39,13 @@ web/game-objects/ → Card, Deck, Hand, HandEnemy components
 
 ## Development Commands
 
-Dart SDK 2.x is required (`sdk: '>=2.7.0 <3.0.0'` in `pubspec.yaml`). Note: **Dart 3 will not satisfy this constraint** — this is a Dart 2 codebase (`dart:html`, over_react 3.0).
+Dart SDK 3.x is required (`sdk: '>=3.0.0 <4.0.0'` in `pubspec.yaml`). The project was migrated to Dart 3 (over_react 5.x, null safety); this machine has Dart 3.14.1 installed.
 
 | Task | Command |
 |---|---|
 | Install deps | `dart pub get` |
 | Lint | `dart analyze` |
-| Build for web | `dart pub run build_web_compilers` → outputs `web/main.dart.js` |
+| Build for web | `dart run build_runner build --release` → copy `.dart_tool/build/generated/durak_game/web/main.dart.js` to `web/main.dart.js` |
 | Run (JS VM) | `dart run web/main.dart` |
 | Test | `dart test` (no tests exist — see Testing & QA) |
 
@@ -118,9 +118,9 @@ class HandComponent extends UiStatefulComponent2<HandProps, HandState> {
 
 ## Runtime/Tooling Preferences
 
-- **Runtime:** Dart SDK **2.x** (`>=2.7.0 <3.0.0`). This machine has no Dart installed — install a Dart 2 SDK before running build/test commands.
-- **Package manager:** `pub` (standard; `dart pub get` / `dart pub run`).
-- **No Flutter**, no Node, no CI, no shell scripts. Build tooling is legacy `build_web_compilers` (dev dep `^2.3.0`) + `build_runner` (`^1.6.0`) — prefer keeping these rather than migrating to `dart web` unless the SDK constraint is raised intentionally (that would break over_react 3.0).
+- **Runtime:** Dart SDK **3.x** (`>=3.0.0 <4.0.0`; 3.14.1 installed on this machine).
+- **Package manager:** `pub` (standard; `dart pub get` / `dart run`).
+- **No Flutter**, no CI, no shell scripts. Build tooling: `build_web_compilers ^4.10.0` + `build_runner ^2.16.2`. Note: `-o <dir>` merged-output fails on Windows (symlink collision in `createMergedOutputDir`) — build into the cache and copy `main.dart.js` manually.
 - **Editor:** `.vscode/` is empty — no launch configs; run the app via the commands above.
 
 ## Testing & QA

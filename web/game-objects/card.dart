@@ -10,7 +10,7 @@ UiFactory<CardProps> Card = _$Card;
 
 @Props()
 class _$CardProps extends UiProps {
-  bool hidden;
+  bool? hidden;
 }
 
 @State()
@@ -18,7 +18,7 @@ class _$CardState extends UiState {}
 
 @Component2()
 class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
-  String suite;
+  late String suite;
   dynamic power;
 
   get defaultProps => (newProps()..hidden = false);
@@ -33,10 +33,10 @@ class CardComponent extends UiStatefulComponent2<CardProps, CardState> {
     power = powers.first;
   }
 
-  render() => props.hidden ? CardHidden() : (Dom.div()
+  render() => (props.hidden ?? false) ? CardHidden() : (Dom.div()
     ..className = 'game-card'
     ..style = {
-      // ...this.props.style,
+      ...?props.style,
       'color': [CardType.diamond, CardType.heart].contains(suite) ? '#E81123' : '#000000'
     })(
       CardIcon(power, suite),
